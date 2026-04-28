@@ -9,16 +9,16 @@ def get_files_info(working_directory, directory="."):
     valid_target_dir = os.path.commonpath([working_dir_abs, target_dir]) == working_dir_abs
 
     if valid_target_dir is False:
-        return (f'Error: Cannot list "{directory}" as it is outside the permitted working directory')
+        return f'Error: Cannot list "{directory}" as it is outside the permitted working directory'
     
     valid_dir = os.path.isdir(target_dir)
     if valid_dir is False:
-        return (f'Error: "{directory}" is not a directory')
+        return f'Error: "{directory}" is not a directory'
     
     try:
         contents = os.listdir(target_dir)
     except:
-        return (f'Error: {target_dir} has no contents')
+        return f'Error: {target_dir} has no contents'
     dir_contents = []
     for content in contents:
         item_path = os.path.join(target_dir, content)
@@ -26,7 +26,7 @@ def get_files_info(working_directory, directory="."):
         try:
             item_file_size = os.path.getsize(item_path)
         except:
-            return (f'Error: Cannot get size of {item_name}')
+            return f'Error: Cannot get size of {item_name}'
         item_valid_dir = os.path.isdir(item_path)
         file_info = (f'- {item_name}: file_size={item_file_size}, is_dir={item_valid_dir}')
         dir_contents.append(file_info)
