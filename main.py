@@ -3,6 +3,8 @@ import argparse
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
+from prompts import system_prompt
+from functions.call_function import available_functions
 
 
 def main():
@@ -27,7 +29,11 @@ messages = [types.Content(role="user", parts=[types.Part(text=args.user_prompt)]
 
 client = genai.Client(api_key=api_key)
 response = client.models.generate_content(
-    model = "gemini-2.5-flash", contents=messages
+    model = "gemini-2.5-flash", 
+    contents=messages,
+    config=types.GenerateContentConfig(
+        tools=[available_functions], system_instruction=system_prompt
+        ),
     #contents = [args.user_prompt, client]
     )
 usage = response.usage_metadata
@@ -35,4 +41,10 @@ if usage is None:
     raise RuntimeError ("Failed API request!!")
 if args.verbose:
     print(f"User prompt: {args.user_prompt}\nPrompt tokens: {usage.prompt_token_count}\nResponse tokens: {usage.candidates_token_count}")
-print(response.text)
+
+response_func = response.function_calls
+if response_func:
+    for func in response_func:
+        print(f"Calling function: {func.name}({func.args})")
+else:
+    print(response.text)
