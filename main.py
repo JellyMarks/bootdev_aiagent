@@ -4,7 +4,7 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 from prompts import system_prompt
-from functions.call_function import available_functions
+from functions.call_function import available_functions, call_function
 
 
 def main():
@@ -44,7 +44,19 @@ if args.verbose:
 
 response_func = response.function_calls
 if response_func:
+    function_results = []
     for func in response_func:
-        print(f"Calling function: {func.name}({func.args})")
+        function_call_result = call_function(func, args.verbose)
+        if not function_call_result.parts:
+            raise Exception
+        if not function_call_result.parts[0].function_response:
+            raise Exception
+        if not function_call_result.parts[0].function_response.response:
+            raise Exception
+        function_results.append(function_call_result.parts[0])
+        if args.verbose:
+            print(f"-> {function_call_result.parts[0].function_response.response}")
+        #print(f"Calling function: {func.name}({func.args})")
 else:
     print(response.text)
+
